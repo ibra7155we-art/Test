@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Chatify</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --app-bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 35%, #311042 70%, #0f172a 100%);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-card: rgba(255, 255, 255, 0.05);
+            --accent-glow: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            --orb-1-bg: #8b5cf6;
+            --orb-2-bg: #ec4899;
+            --orb-3-bg: #06b6d4;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--app-bg-gradient);
+            background-size: 300% 300%;
+            animation: gradientMesh 18s ease infinite;
+            color: #f8fafc;
+            margin: 0;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.5s ease;
+        }
+
+        /* Ambient Dynamic Background Mesh */
+        @keyframes gradientMesh {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Orb Lights */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 12s ease-in-out infinite alternate;
+            transition: background 0.6s ease;
+        }
+        .orb-1 { width: 320px; height: 320px; background: var(--orb-1-bg); top: -50px; left: -50px; }
+        .orb-2 { width: 380px; height: 380px; background: var(--orb-2-bg); bottom: -80px; right: -80px; animation-delay: -4s; }
+        .orb-3 { width: 280px; height: 280px; background: var(--orb-3-bg); top: 40%; left: 30%; animation-delay: -8s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 40px) scale(1.1); }
+            100% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* Custom Modern Scrollbars */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
+
+        .glass-panel {
+            background: rgba(18, 24, 38, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .glass-modal {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+        }
+        .glass-input::placeholder { color: rgba(255, 255, 255, 0.4); }
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #a855f7;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.35);
+            outline: none;
+        }
+
+        /* Colorful Glowing Gradient Buttons */
+        .btn-gradient {
+            background: var(--accent-glow);
+            background-size: 200% 200%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+        }
+        .btn-gradient:hover {
+            background-position: 100% 0%;
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.6);
+            transform: translateY(-1px);
+        }
+        .btn-gradient:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Micro Animations */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes messageSlide {
+            0% { opacity: 0; transform: translateY(12px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .msg-enter { animation: messageSlide 0.2s ease-out forwards; }
+
+        /* Emoji / Sticker Grid */
+        .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; }
+        .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+        .modal-backdrop {
+            background: rgba(10, 15, 29, 0.65);
+            backdrop-filter: blur(12px);
+        }
+
+        .tab-btn-active {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border-bottom: 2px solid #ec4899;
+        }
+
+        .theme-card-active {
+            border-color: #ec4899 !important;
+            background: rgba(236, 72, 153, 0.15) !important;
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.3);
+        }
+
+        @media (max-width: 767px) {
+            .mobile-hidden { display: none !important; }
+            .mobile-full { width: 100% !important; max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body id="app-body" class="h-full w-full relative flex flex-col justify-between select-none">
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-11/12 max-w-sm"></div>
+
+    <div id="auth-view" class="absolute inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+        <div class="glass-modal rounded-3xl p-6 sm:p-8 w-full max-w-md animate-pop-in border border-white/20 relative overflow-hidden">
+            <!-- Decorative Top Gradient Line -->
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-violet-600 to-pink-500 shadow-lg shadow-purple-500/30 mb-4 animate-bounce-short">
+                    <i class="ph ph-chat-circle-dots text-3xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-purple-200 bg-clip-text text-transparent">CHATIFY</h1>
+                <p class="text-xs sm:text-sm text-purple-200/70 font-medium mt-1">Connect instantly with glowing clarity</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="flex flex-col gap-4">
+                <div>
+                    <label class="text-xs font-semibold text-purple-200/80 mb-1.5 block ml-1">Account</label>
+                    <div class="relative">
+                        <i class="ph ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-300/60 text-lg"></i>
+                        <input type="text" id="login-identifier" placeholder="Email or Username" class="glass-input pl-10 pr-4 py-3 rounded-2xl w-full text-sm font-medium" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-purple-200/80 mb-1.5 block ml-1">Password</label>
+                    <div class="relative">
+                        <i class="ph ph-lock-key absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-300/60 text-lg"></i>
+                        <input type="password" id="login-password" placeholder="Password" class="glass-input pl-10 pr-4 py-3 rounded-2xl w-full text-sm font-medium" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-gradient font-bold py-3.5 px-4 rounded-2xl w-full mt-2 text-sm flex items-center justify-center gap-2">
+                    <span>Sign In</span>
+                    <i class="ph ph-arrow-right text-base"></i>
+                </button>
+                <p class="text-center text-xs font-medium text-purple-200/70 mt-3">
+                    New to Chatify? <a href="#" id="show-register" class="font-bold text-pink-400 hover:text-pink-300 underline underline-offset-2">Create an account</a>
+                </p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="flex flex-col gap-4 hidden">
+                <div>
+                    <label class="text-xs font-semibold text-purple-200/80 mb-1.5 block ml-1">Username</label>
+                    <input type="text" id="reg-username" placeholder="unique_handle" class="glass-input p-3 rounded-2xl w-full text-sm font-medium" required>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-purple-200/80 mb-1.5 block ml-1">Email Address</label>
+                    <input type="email" id="reg-email" placeholder="you@example.com" class="glass-input p-3 rounded-2xl w-full text-sm font-medium" required>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-purple-200/80 mb-1.5 block ml-1">Password</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" class="glass-input p-3 rounded-2xl w-full text-sm font-medium" required>
+                </div>
+                <button type="submit" class="btn-gradient font-bold py-3.5 px-4 rounded-2xl w-full mt-2 text-sm flex items-center justify-center gap-2">
+                    <span>Get Started</span>
+                    <i class="ph ph-sparkle text-base"></i>
+                </button>
+                <p class="text-center text-xs font-medium text-purple-200/70 mt-3">
+                    Already registered? <a href="#" id="show-login" class="font-bold text-pink-400 hover:text-pink-300 underline underline-offset-2">Sign in</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-view" class="h-full w-full flex relative z-10 hidden overflow-hidden p-0 md:p-3 lg:p-4 gap-3">
+        
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-full md:w-[360px] lg:w-[400px] h-full flex flex-col glass-panel rounded-none md:rounded-3xl flex-shrink-0 transition-all duration-300 overflow-hidden relative border-0 md:border">
+            
+            <!-- Sidebar Header -->
+            <div class="p-4 border-b border-white/10 flex justify-between items-center bg-white/5 backdrop-blur-md">
+                <div class="flex items-center gap-3 cursor-pointer group" onclick="openModal('profile-modal')">
+                    <div class="relative">
+                        <img id="my-avatar" src="https://api.dicebear.com/7.x/notionists/svg?seed=User" class="w-11 h-11 rounded-2xl border-2 border-purple-400/40 object-cover group-hover:scale-105 transition-all shadow-md">
+                        <div class="w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-slate-900 absolute -bottom-0.5 -right-0.5 shadow-sm"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <h2 id="my-name" class="font-bold text-sm sm:text-base text-white leading-tight truncate max-w-[140px]">Loading...</h2>
+                        <span class="text-[11px] font-semibold text-emerald-400 flex items-center gap-1 mt-0.5">
+                            Online
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button onclick="openModal('app-settings-modal')" class="p-2.5 rounded-2xl glass-card hover:bg-white/20 text-purple-200 transition active:scale-95">
+                        <i class="ph ph-gear text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="p-3 border-b border-white/10 bg-black/10">
+                <div class="relative">
+                    <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-300/50 text-lg"></i>
+                    <input type="text" id="global-search" placeholder="Search friends & channels..." class="glass-input w-full py-2.5 pl-10 pr-4 rounded-xl text-xs sm:text-sm font-medium">
+                </div>
+            </div>
+
+            <!-- Modern Pill Navigation Tabs -->
+            <div class="flex p-2 border-b border-white/10 bg-black/20 gap-1">
+                <button class="flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all tab-btn active-tab tab-btn-active flex items-center justify-center gap-1.5" data-tab="chats">
+                    <i class="ph ph-chats text-base"></i> Chats
+                </button>
+                <button class="flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm text-purple-200/70 hover:text-white transition-all tab-btn flex items-center justify-center gap-1.5" data-tab="friends">
+                    <i class="ph ph-users text-base"></i> Friends
+                </button>
+                <button class="flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm text-purple-200/70 hover:text-white transition-all tab-btn flex items-center justify-center gap-1.5" data-tab="global">
+                    <i class="ph ph-compass text-base"></i> Discover
+                </button>
+            </div>
+
+            <!-- Tab Content List -->
+            <div class="flex-1 overflow-y-auto p-2 space-y-1" id="sidebar-content">
+                <!-- Populated dynamically -->
+            </div>
+            
+            <!-- Group Action Button Area -->
+            <div class="p-3 border-t border-white/10 bg-black/20 hidden" id="group-action-area">
+                <button onclick="openModal('create-group-modal')" class="btn-gradient w-full py-3 rounded-2xl font-bold text-xs sm:text-sm flex justify-center items-center gap-2 shadow-lg">
+                    <i class="ph ph-plus-circle text-lg"></i> Create Group
+                </button>
+            </div>
+        </aside>
+
+        <main id="chat-area" class="flex-1 h-full flex flex-col glass-panel rounded-none md:rounded-3xl relative overflow-hidden transition-all border-0 md:border">
+            
+            <!-- Empty Chat State -->
+            <div id="empty-chat-state" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-20">
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-purple-500/20 to-pink-500/20 border border-white/10 flex items-center justify-center mb-4 shadow-2xl backdrop-blur-md">
+                    <i class="ph ph-paper-plane-tilt text-4xl text-purple-300"></i>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-white">Your Workspace Chat</h2>
+                <p class="text-xs sm:text-sm text-purple-200/60 max-w-xs mt-2 font-medium">Select a friend, join a group, or discover new members from the sidebar to begin messaging.</p>
+            </div>
+
+            <!-- Active Chat State -->
+            <div id="active-chat-container" class="flex-1 flex flex-col hidden z-10 h-full w-full">
+                
+                <!-- Mobile/Desktop Top Header -->
+                <header class="px-4 py-3 border-b border-white/10 flex justify-between items-center bg-slate-900/40 backdrop-blur-xl shrink-0">
+                    <div class="flex items-center gap-3">
+                        <button class="md:hidden p-2 -ml-1 text-purple-200 hover:text-white glass-card rounded-xl active:scale-95" onclick="toggleSidebar()">
+                            <i class="ph ph-arrow-left text-xl"></i>
+                        </button>
+                        <div class="relative">
+                            <img id="active-chat-avatar" src="" class="w-10 h-10 rounded-2xl border border-white/20 object-cover bg-white/10">
+                        </div>
+                        <div class="flex flex-col">
+                            <h3 id="active-chat-name" class="font-bold text-sm sm:text-base text-white leading-tight"></h3>
+                            <span id="active-chat-status" class="text-[11px] font-medium text-purple-300/70"></span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="openModal('chat-settings-modal')" class="p-2.5 glass-card rounded-2xl text-purple-200 hover:text-white active:scale-95">
+                        <i class="ph ph-paint-brush-broad text-xl"></i>
+                    </button>
+                </header>
+
+                <!-- Messages Window -->
+                <div id="messages-container" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 pb-24 sm:pb-24">
+                    <!-- Messages will be injected here -->
+                </div>
+
+                <!-- Touch Friendly Glass Input Area -->
+                <div class="p-3 sm:p-4 border-t border-white/10 bg-slate-900/60 backdrop-blur-2xl absolute bottom-0 left-0 right-0 w-full z-20">
+                    
+                    <!-- Sticker/Emoji Popover -->
+                    <div id="attachment-popup" class="hidden absolute bottom-full left-3 sm:left-4 right-3 sm:right-auto mb-2 glass-modal p-4 rounded-3xl w-auto sm:w-72 max-h-64 overflow-y-auto shadow-2xl border border-white/20 animate-pop-in">
+                        <div class="flex gap-2 border-b border-white/10 pb-2 mb-3">
+                            <button onclick="switchAttachmentTab('emojis')" class="font-bold text-xs px-3 py-1.5 rounded-xl bg-white/10 text-white hover:bg-white/20">Emojis</button>
+                            <button onclick="switchAttachmentTab('stickers')" class="font-bold text-xs px-3 py-1.5 rounded-xl bg-white/10 text-white hover:bg-white/20">Stickers</button>
+                        </div>
+                        <div id="emoji-panel" class="emoji-grid text-2xl"></div>
+                        <div id="sticker-panel" class="sticker-grid hidden"></div>
+                    </div>
+
+                    <form id="message-form" class="flex items-center gap-2">
+                        <button type="button" onclick="toggleAttachmentPopup()" class="p-3 glass-card rounded-2xl text-purple-200 hover:text-white shrink-0 active:scale-95">
+                            <i class="ph ph-smiley text-xl"></i>
+                        </button>
+                        <textarea id="message-input" rows="1" placeholder="Type a message..." class="glass-input py-3 px-4 rounded-2xl w-full text-sm font-medium resize-none max-h-24"></textarea>
+                        <button type="submit" class="btn-gradient p-3.5 rounded-2xl shrink-0 flex items-center justify-center text-white shadow-lg">
+                            <i class="ph ph-paper-plane-right-fill text-lg"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    
+    <!-- Profile Edit Modal -->
+    <div id="profile-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-modal rounded-3xl p-6 w-full max-w-sm animate-pop-in relative">
+            <button onclick="closeModal('profile-modal')" class="absolute top-4 right-4 text-purple-300 hover:text-white text-xl active:scale-95"><i class="ph ph-x"></i></button>
+            <h2 class="text-xl font-bold text-white mb-5 border-b border-white/10 pb-3 flex items-center gap-2">
+                <i class="ph ph-user-circle text-2xl text-pink-400"></i> Profile Details
+            </h2>
+            <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                    <img id="edit-avatar-preview" src="" class="w-14 h-14 rounded-2xl border border-white/20 object-cover bg-white/10">
+                    <input type="text" id="edit-avatar-url" placeholder="Avatar URL..." class="glass-input p-2.5 rounded-xl w-full text-xs font-medium">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-purple-200/80 mb-1 block">Bio</label>
+                    <textarea id="edit-bio" class="glass-input p-2.5 rounded-xl w-full text-xs font-medium resize-none" rows="2" placeholder="Tell people about yourself..."></textarea>
+                </div>
+                <button onclick="saveProfile()" class="btn-gradient font-bold p-3 rounded-2xl w-full mt-1 text-xs">Save Profile</button>
+                
+                <div class="border-t border-white/10 mt-3 pt-3">
+                    <h3 class="font-bold text-xs text-purple-200 mb-2">Pending Friend Invites</h3>
+                    <div id="friend-requests-list" class="flex flex-col gap-2 max-h-32 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Settings Modal -->
+    <div id="app-settings-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-modal rounded-3xl p-6 w-full max-w-md animate-pop-in relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('app-settings-modal')" class="absolute top-4 right-4 text-purple-300 hover:text-white text-xl active:scale-95"><i class="ph ph-x"></i></button>
+            <h2 class="text-xl font-bold text-white mb-5 border-b border-white/10 pb-3 flex items-center gap-2">
+                <i class="ph ph-gear text-2xl text-purple-400"></i> Preferences & Themes
+            </h2>
+            
+            <div class="flex flex-col gap-5">
+                <!-- Theme Presets -->
+                <div>
+                    <h3 class="font-bold text-xs text-purple-200 mb-2.5 flex items-center gap-2"><i class="ph ph-palette text-base text-pink-400"></i> Color Theme</h3>
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="theme-btn-neon" onclick="setAppTheme('neon')" class="glass-card p-3 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
+                            <div class="flex items-center gap-2">
+                                <div class="w-4 h-4 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div> Neon Pulse
+                            </div>
+                            <i class="ph ph-check text-base text-pink-400 hidden check-icon"></i>
+                        </button>
+                        <button id="theme-btn-cyber" onclick="setAppTheme('cyber')" class="glass-card p-3 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
+                            <div class="flex items-center gap-2">
+                                <div class="w-4 h-4 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600"></div> Cyber Ocean
+                            </div>
+                            <i class="ph ph-check text-base text-cyan-400 hidden check-icon"></i>
+                        </button>
+                        <button id="theme-btn-sunset" onclick="setAppTheme('sunset')" class="glass-card p-3 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
+                            <div class="flex items-center gap-2">
+                                <div class="w-4 h-4 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-purple-600"></div> Velvet Sunset
+                            </div>
+                            <i class="ph ph-check text-base text-rose-400 hidden check-icon"></i>
+                        </button>
+                        <button id="theme-btn-emerald" onclick="setAppTheme('emerald')" class="glass-card p-3 rounded-xl text-xs font-semibold text-white flex items-center justify-between transition-all">
+                            <div class="flex items-center gap-2">
+                                <div class="w-4 h-4 rounded-full bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-600"></div> Forest Glow
+                            </div>
+                            <i class="ph ph-check text-base text-emerald-400 hidden check-icon"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2 mt-3">
+                        <input type="text" id="custom-theme-url" placeholder="Custom BG Image URL..." class="glass-input p-2.5 rounded-xl w-full text-xs font-medium">
+                        <button onclick="setAppTheme('custom')" class="btn-gradient px-4 rounded-xl text-xs font-bold shrink-0">Apply</button>
+                    </div>
+                </div>
+
+                <!-- Account Actions -->
+                <div class="border-t border-white/10 pt-4 flex flex-col gap-3">
+                    <button onclick="handleLogout()" class="w-full glass-card hover:bg-white/15 text-white font-bold p-3 rounded-2xl transition flex justify-center items-center gap-2 text-xs">
+                        <i class="ph ph-sign-out text-lg text-amber-400"></i> Sign Out
+                    </button>
+
+                    <div class="p-3 rounded-2xl border border-rose-500/30 bg-rose-950/30 mt-1">
+                        <div class="flex flex-col gap-2">
+                            <div>
+                                <h4 class="font-bold text-rose-300 text-xs">Danger Zone</h4>
+                                <p class="text-[11px] text-rose-200/60">Permanently delete account and release your handle.</p>
+                            </div>
+                            <button onclick="openModal('delete-account-modal')" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold p-2.5 rounded-xl transition flex justify-center items-center gap-2 text-xs shadow-lg">
+                                <i class="ph ph-trash text-base"></i> Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Confirmation Modal -->
+    <div id="delete-account-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-modal border border-rose-500/50 p-6 rounded-3xl w-full max-w-sm animate-pop-in relative">
+            <button onclick="closeModal('delete-account-modal')" class="absolute top-4 right-4 text-purple-300 hover:text-white text-xl"><i class="ph ph-x"></i></button>
+            
+            <div class="flex items-center gap-3 text-rose-400 mb-3">
+                <i class="ph ph-warning-circle text-3xl"></i>
+                <h2 class="text-lg font-bold text-white">Delete Account?</h2>
+            </div>
+            
+            <p class="text-xs text-purple-200/80 mb-4 leading-relaxed font-medium">
+                This action cannot be undone. Your profile will be removed and your handle will be freed up for others immediately.
+            </p>
+
+            <div class="flex flex-col gap-2">
+                <button onclick="handleDeleteAccount()" id="confirm-delete-btn" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold p-3 rounded-2xl transition flex items-center justify-center gap-2 text-xs shadow-lg">
+                    <i class="ph ph-trash"></i> Delete Account
+                </button>
+                <button onclick="closeModal('delete-account-modal')" class="w-full glass-card hover:bg-white/10 text-white font-bold p-2.5 rounded-2xl transition text-xs">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Theme Settings Modal -->
+    <div id="chat-settings-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-modal p-6 rounded-3xl w-full max-w-sm animate-pop-in relative">
+            <button onclick="closeModal('chat-settings-modal')" class="absolute top-4 right-4 text-purple-300 hover:text-white text-xl"><i class="ph ph-x"></i></button>
+            <h2 class="text-lg font-bold text-white mb-4 border-b border-white/10 pb-2 flex items-center gap-2">
+                <i class="ph ph-paint-brush-broad text-xl text-pink-400"></i> Chat Room Wallpaper
+            </h2>
+            
+            <div class="flex flex-col gap-3">
+                <button onclick="setChatTheme('transparent')" class="glass-card p-3 rounded-2xl font-semibold text-xs text-white text-left hover:bg-white/15 flex justify-between items-center">
+                    <span>Default Glass Overlay</span>
+                    <i class="ph ph-selection text-lg text-purple-300"></i>
+                </button>
+                <button onclick="setChatTheme('dots')" class="glass-card p-3 rounded-2xl font-semibold text-xs text-white text-left hover:bg-white/15 flex justify-between items-center">
+                    <span>Polka Dot Mesh Pattern</span>
+                    <i class="ph ph-dots-nine text-lg text-pink-300"></i>
+                </button>
+                <button onclick="setChatTheme('stars')" class="glass-card p-3 rounded-2xl font-semibold text-xs text-white text-left hover:bg-white/15 flex justify-between items-center">
+                    <span>Celestial Grid</span>
+                    <i class="ph ph-sparkle text-lg text-amber-300"></i>
+                </button>
+                <div class="flex gap-2">
+                    <input type="text" id="chat-custom-bg" placeholder="Image URL..." class="glass-input p-2.5 rounded-xl w-full text-xs font-medium">
+                    <button onclick="setChatTheme('custom_url')" class="btn-gradient px-3 rounded-xl text-xs font-bold">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Group Modal -->
+    <div id="create-group-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-modal p-6 rounded-3xl w-full max-w-sm animate-pop-in relative">
+            <button onclick="closeModal('create-group-modal')" class="absolute top-4 right-4 text-purple-300 hover:text-white text-xl"><i class="ph ph-x"></i></button>
+            <h2 class="text-lg font-bold text-white mb-4 border-b border-white/10 pb-2">New Group Channel</h2>
+            
+            <div class="flex flex-col gap-4">
+                <input type="text" id="group-name" placeholder="Channel Name..." class="glass-input p-3 rounded-2xl w-full text-xs sm:text-sm font-medium">
+                <div>
+                    <label class="text-xs font-semibold text-purple-200/80 mb-1.5 block">Select Members</label>
+                    <div id="group-friends-list" class="flex flex-col gap-2 max-h-40 overflow-y-auto p-2 glass-input rounded-2xl">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+                <button onclick="createGroup()" class="btn-gradient font-bold p-3 rounded-2xl w-full text-xs">Create Group</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAiLNdmrKjwtnkRpbrR4cYSNklLC0MsNTY",
+            authDomain: "cash-97e28.firebaseapp.com",
+            databaseURL: "https://cash-97e28-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "cash-97e28",
+            storageBucket: "cash-97e28.firebasestorage.app",
+            messagingSenderId: "832465376774",
+            appId: "1:832465376774:web:de73b8a44cc117cad81587"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        // Collection path helper
+        const APP_ID = 'chatify_core';
+        const getCollectionPath = (colName) => `artifacts/${APP_ID}/public/data/${colName}`;
+        
+        // App State
+        let currentUser = null;
+        let userData = null;
+        let usersList = [];
+        let requestsList = [];
+        let groupList = [];
+        let currentTab = 'chats';
+        let activeChat = null; 
+        let unsubMessages = null;
+        let selectedGroupMembers = new Set();
+        
+        // Expressive Emojis & Animated Stickers
+        const emojis = ["😀","😂","🥰","😎","🤔","😭","😡","👍","🎉","🔥","❤️","✨","👀","💀","🙌","🚀","💎","⚡"];
+        const stickers = [
+            "https://api.dicebear.com/7.x/bottts/svg?seed=1&backgroundColor=transparent",
+            "https://api.dicebear.com/7.x/bottts/svg?seed=2&backgroundColor=transparent",
+            "https://api.dicebear.com/7.x/bottts/svg?seed=3&backgroundColor=transparent",
+            "https://api.dicebear.com/7.x/bottts/svg?seed=4&backgroundColor=transparent"
+        ];
+
+        window.showToast = (msg, isError = false) => {
+            const toast = document.createElement('div');
+            toast.className = `p-3 rounded-2xl glass-modal text-xs font-bold border ${isError ? 'border-rose-500 text-rose-200' : 'border-emerald-500 text-emerald-200'} shadow-xl animate-pop-in pointer-events-auto flex items-center gap-2`;
+            toast.innerHTML = `<i class="ph ${isError ? 'ph-warning' : 'ph-check-circle'} text-lg"></i> <span>${msg}</span>`;
+            document.getElementById('toast-container').appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        };
+
+        window.openModal = (id) => { document.getElementById(id).classList.remove('hidden'); };
+        window.closeModal = (id) => { document.getElementById(id).classList.add('hidden'); };
+        
+        window.toggleSidebar = () => {
+            const sb = document.getElementById('sidebar');
+            const chatContainer = document.getElementById('active-chat-container');
+            const emptyState = document.getElementById('empty-chat-state');
+
+            if (window.innerWidth < 768) {
+                if (sb.classList.contains('hidden')) {
+                    sb.classList.remove('hidden');
+                    chatContainer.classList.add('hidden');
+                    emptyState.classList.add('hidden');
+                } else {
+                    sb.classList.add('hidden');
+                    if(activeChat) chatContainer.classList.remove('hidden');
+                    else emptyState.classList.remove('hidden');
+                }
+            }
+        };
+
+        const emojiPanel = document.getElementById('emoji-panel');
+        emojis.forEach(e => {
+            const b = document.createElement('button');
+            b.innerText = e;
+            b.className = "hover:scale-125 transition-transform p-1.5 rounded-xl hover:bg-white/10 active:scale-95";
+            b.type = "button";
+            b.onclick = () => { document.getElementById('message-input').value += e; };
+            emojiPanel.appendChild(b);
+        });
+
+        const stickerPanel = document.getElementById('sticker-panel');
+        stickers.forEach(s => {
+            const img = document.createElement('img');
+            img.src = s;
+            img.className = "w-full cursor-pointer hover:scale-105 transition-all rounded-xl p-1 glass-card active:scale-95";
+            img.onclick = () => { sendSticker(s); };
+            stickerPanel.appendChild(img);
+        });
+
+        window.toggleAttachmentPopup = () => { document.getElementById('attachment-popup').classList.toggle('hidden'); };
+        window.switchAttachmentTab = (tab) => {
+            if(tab === 'emojis') {
+                document.getElementById('emoji-panel').classList.remove('hidden');
+                document.getElementById('sticker-panel').classList.add('hidden');
+            } else {
+                document.getElementById('emoji-panel').classList.add('hidden');
+                document.getElementById('sticker-panel').classList.remove('hidden');
+            }
+        };
+
+        // Complete Themes Engine Configuration
+        const APP_THEMES = {
+            neon: {
+                bg: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 35%, #311042 70%, #0f172a 100%)',
+                accent: 'linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)',
+                orb1: '#8b5cf6',
+                orb2: '#ec4899',
+                orb3: '#06b6d4'
+            },
+            cyber: {
+                bg: 'linear-gradient(135deg, #022c22 0%, #0f172a 40%, #082f49 80%, #022c22 100%)',
+                accent: 'linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #6366f1 100%)',
+                orb1: '#06b6d4',
+                orb2: '#3b82f6',
+                orb3: '#10b981'
+            },
+            sunset: {
+                bg: 'linear-gradient(135deg, #2e1065 0%, #4c0519 50%, #1e1b4b 100%)',
+                accent: 'linear-gradient(135deg, #f59e0b 0%, #f43f5e 50%, #d946ef 100%)',
+                orb1: '#f59e0b',
+                orb2: '#f43f5e',
+                orb3: '#8b5cf6'
+            },
+            emerald: {
+                bg: 'linear-gradient(135deg, #064e3b 0%, #022c22 50%, #065f46 100%)',
+                accent: 'linear-gradient(135deg, #10b981 0%, #059669 50%, #84cc16 100%)',
+                orb1: '#10b981',
+                orb2: '#84cc16',
+                orb3: '#06b6d4'
+            }
+        };
+
+        window.setAppTheme = (type) => {
+            const root = document.documentElement;
+            const body = document.getElementById('app-body');
+            
+            if (APP_THEMES[type]) {
+                const t = APP_THEMES[type];
+                body.style.backgroundImage = 'none';
+                root.style.setProperty('--app-bg-gradient', t.bg);
+                root.style.setProperty('--accent-glow', t.accent);
+                root.style.setProperty('--orb-1-bg', t.orb1);
+                root.style.setProperty('--orb-2-bg', t.orb2);
+                root.style.setProperty('--orb-3-bg', t.orb3);
+                localStorage.setItem('chatify_theme', type);
+                updateActiveThemeUI(type);
+                showToast(`Theme changed to ${type.charAt(0).toUpperCase() + type.slice(1)}!`);
+            } else if (type === 'custom') {
+                const url = document.getElementById('custom-theme-url').value.trim();
+                if (url) {
+                    body.style.backgroundImage = `url(${url})`;
+                    body.style.backgroundSize = 'cover';
+                    body.style.backgroundPosition = 'center';
+                    localStorage.setItem('chatify_theme', 'custom');
+                    localStorage.setItem('chatify_custom_bg', url);
+                    updateActiveThemeUI('custom');
+                    showToast('Custom theme wallpaper applied!');
+                } else {
+                    showToast('Please enter a valid Image URL', true);
+                }
+            }
+        };
+
+        function updateActiveThemeUI(activeKey) {
+            ['neon', 'cyber', 'sunset', 'emerald'].forEach(key => {
+                const btn = document.getElementById(`theme-btn-${key}`);
+                if (btn) {
+                    const check = btn.querySelector('.check-icon');
+                    if (key === activeKey) {
+                        btn.classList.add('theme-card-active');
+                        if(check) check.classList.remove('hidden');
+                    } else {
+                        btn.classList.remove('theme-card-active');
+                        if(check) check.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        window.setChatTheme = (type) => {
+            const messagesContainer = document.getElementById('messages-container');
+            if(!messagesContainer) return;
+            
+            if (type === 'transparent') {
+                messagesContainer.style.backgroundImage = 'none';
+                messagesContainer.style.backgroundSize = 'auto';
+                localStorage.setItem('chatify_chat_theme', 'transparent');
+                showToast('Chat wallpaper cleared');
+            } else if (type === 'dots') {
+                messagesContainer.style.backgroundImage = 'radial-gradient(rgba(255, 255, 255, 0.2) 1.5px, transparent 1.5px)';
+                messagesContainer.style.backgroundSize = '20px 20px';
+                localStorage.setItem('chatify_chat_theme', 'dots');
+                showToast('Polka Dot Mesh wallpaper applied!');
+            } else if (type === 'stars') {
+                messagesContainer.style.backgroundImage = 'radial-gradient(rgba(244, 114, 182, 0.35) 1px, transparent 1px), radial-gradient(rgba(129, 140, 248, 0.35) 1px, transparent 1px)';
+                messagesContainer.style.backgroundSize = '32px 32px, 16px 16px';
+                messagesContainer.style.backgroundPosition = '0 0, 16px 16px';
+                localStorage.setItem('chatify_chat_theme', 'stars');
+                showToast('Celestial Grid wallpaper applied!');
+            } else if (type === 'custom_url') {
+                const url = document.getElementById('chat-custom-bg').value.trim();
+                if (url) {
+                    messagesContainer.style.backgroundImage = `url(${url})`;
+                    messagesContainer.style.backgroundSize = 'cover';
+                    messagesContainer.style.backgroundPosition = 'center';
+                    localStorage.setItem('chatify_chat_theme', 'custom');
+                    localStorage.setItem('chatify_chat_bg_url', url);
+                    showToast('Custom chat room wallpaper applied!');
+                } else {
+                    showToast('Please enter a valid Image URL', true);
+                }
+            }
+        };
+
+        function applySavedThemes() {
+            const savedTheme = localStorage.getItem('chatify_theme') || 'neon';
+            if (savedTheme === 'custom') {
+                const customBg = localStorage.getItem('chatify_custom_bg');
+                if (customBg) {
+                    document.getElementById('custom-theme-url').value = customBg;
+                    setAppTheme('custom');
+                } else {
+                    setAppTheme('neon');
+                }
+            } else {
+                setAppTheme(savedTheme);
+            }
+        }
+
+        function applySavedChatTheme() {
+            const savedChatTheme = localStorage.getItem('chatify_chat_theme') || 'transparent';
+            if (savedChatTheme === 'custom') {
+                const customUrl = localStorage.getItem('chatify_chat_bg_url');
+                if (customUrl) {
+                    document.getElementById('chat-custom-bg').value = customUrl;
+                    setChatTheme('custom_url');
+                }
+            } else {
+                setChatTheme(savedChatTheme);
+            }
+        }
+
+        const authView = document.getElementById('auth-view');
+        const mainView = document.getElementById('main-view');
+
+        document.getElementById('show-register').onclick = (e) => {
+            e.preventDefault();
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+        };
+        document.getElementById('show-login').onclick = (e) => {
+            e.preventDefault();
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+        };
+
+        const fetchAllUsersForCheck = async () => {
+            const snap = await getDocs(collection(db, getCollectionPath('users')));
+            return snap.docs.map(d => ({id: d.id, ...d.data()}));
+        };
+
+        document.getElementById('register-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            try {
+                const allU = await fetchAllUsersForCheck();
+                if(allU.some(u => u.username === username)) {
+                    return showToast('Username handle already taken!', true);
+                }
+
+                const userCred = await createUserWithEmailAndPassword(auth, email, password);
+                const defaultAvatar = `https://api.dicebear.com/7.x/notionists/svg?seed=${username}`;
+                
+                await setDoc(doc(db, getCollectionPath('users'), userCred.user.uid), {
+                    uid: userCred.user.uid,
+                    username,
+                    email,
+                    displayName: username,
+                    photoURL: defaultAvatar,
+                    bio: "Hey! I am using Chatify ✨",
+                    online: true,
+                    lastSeen: serverTimestamp()
+                });
+
+                showToast('Welcome to Chatify!');
+            } catch(error) {
+                showToast(error.message, true);
+            }
+        };
+
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const identifier = document.getElementById('login-identifier').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                let emailToLogin = identifier;
+                if(!identifier.includes('@')) {
+                    const allU = await fetchAllUsersForCheck();
+                    const foundUser = allU.find(u => u.username === identifier.toLowerCase());
+                    if(!foundUser) throw new Error("Username handle not found");
+                    emailToLogin = foundUser.email;
+                }
+                await signInWithEmailAndPassword(auth, emailToLogin, password);
+            } catch(error) {
+                showToast(error.message, true);
+            }
+        };
+
+        window.handleLogout = async () => {
+            if(currentUser) {
+                await setDoc(doc(db, getCollectionPath('users'), currentUser.uid), { online: false, lastSeen: serverTimestamp() }, { merge: true });
+            }
+            await signOut(auth);
+            closeModal('app-settings-modal');
+        };
+
+        window.handleDeleteAccount = async () => {
+            if(!currentUser) return;
+            const uid = currentUser.uid;
+            const confirmBtn = document.getElementById('confirm-delete-btn');
+            
+            if(confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.innerText = 'Deleting Account...';
+            }
+
+            try {
+                await deleteDoc(doc(db, getCollectionPath('users'), uid));
+                await deleteUser(currentUser);
+
+                closeModal('delete-account-modal');
+                closeModal('app-settings-modal');
+                showToast(`Account deleted successfully`);
+            } catch(error) {
+                console.error("Delete error:", error);
+                if(confirmBtn) {
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = '<i class="ph ph-trash"></i> Delete Account';
+                }
+                if (error.code === 'auth/requires-recent-login') {
+                    showToast("Please sign out and sign back in to delete account", true);
+                } else {
+                    showToast(error.message || "Failed to delete account", true);
+                }
+            }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            applySavedThemes();
+            if (user) {
+                currentUser = user;
+                authView.classList.add('hidden');
+                mainView.classList.remove('hidden');
+                
+                await setDoc(doc(db, getCollectionPath('users'), user.uid), { online: true, lastSeen: serverTimestamp() }, { merge: true });
+                startDataListeners();
+            } else {
+                currentUser = null;
+                authView.classList.remove('hidden');
+                mainView.classList.add('hidden');
+            }
+        });
+
+        function startDataListeners() {
+            onSnapshot(collection(db, getCollectionPath('users')), (snapshot) => {
+                usersList = snapshot.docs.map(d => d.data());
+                userData = usersList.find(u => u.uid === currentUser.uid);
+                
+                if(userData) {
+                    document.getElementById('my-avatar').src = userData.photoURL;
+                    document.getElementById('my-name').innerText = userData.displayName;
+                    document.getElementById('edit-avatar-preview').src = userData.photoURL;
+                    document.getElementById('edit-avatar-url').value = userData.photoURL;
+                    document.getElementById('edit-bio').value = userData.bio || '';
+                }
+                renderSidebar();
+                renderGroupFriendsList();
+            });
+
+            onSnapshot(collection(db, getCollectionPath('friendRequests')), (snapshot) => {
+                requestsList = snapshot.docs.map(d => ({id: d.id, ...d.data()}));
+                renderSidebar();
+                renderFriendRequestsModal();
+            });
+
+            onSnapshot(collection(db, getCollectionPath('groups')), (snapshot) => {
+                groupList = snapshot.docs.map(d => ({id: d.id, ...d.data()}));
+                renderSidebar();
+            });
+        }
+
+        const tabs = document.querySelectorAll('.tab-btn');
+        tabs.forEach(tab => {
+            tab.onclick = () => {
+                tabs.forEach(t => t.classList.remove('tab-btn-active', 'text-white'));
+                tab.classList.add('tab-btn-active', 'text-white');
+                currentTab = tab.dataset.tab;
+                document.getElementById('global-search').value = '';
+                
+                if(currentTab === 'chats') {
+                    document.getElementById('group-action-area').classList.remove('hidden');
+                } else {
+                    document.getElementById('group-action-area').classList.add('hidden');
+                }
+                
+                renderSidebar();
+            };
+        });
+
+        document.getElementById('global-search').addEventListener('input', renderSidebar);
+
+        function getFriendsList() {
+            if(!currentUser) return [];
+            const myRequests = requestsList.filter(r => (r.from === currentUser.uid || r.to === currentUser.uid) && r.status === 'accepted');
+            const friendUids = myRequests.map(r => r.from === currentUser.uid ? r.to : r.from);
+            return usersList.filter(u => friendUids.includes(u.uid));
+        }
+
+        function renderSidebar() {
+            if(!currentUser) return;
+            const content = document.getElementById('sidebar-content');
+            const searchQuery = document.getElementById('global-search').value.toLowerCase();
+            
+            content.innerHTML = '';
+            let itemsToRender = [];
+
+            if (currentTab === 'global') {
+                itemsToRender = usersList.filter(u => u.uid !== currentUser.uid);
+            } else if (currentTab === 'friends') {
+                itemsToRender = getFriendsList();
+            } else if (currentTab === 'chats') {
+                const friends = getFriendsList().map(f => ({...f, chatType: 'direct'}));
+                const myGroups = groupList.filter(g => g.members.includes(currentUser.uid)).map(g => ({...g, chatType: 'group'}));
+                itemsToRender = [...friends, ...myGroups];
+            }
+
+            if(searchQuery) {
+                itemsToRender = itemsToRender.filter(item => {
+                    const name = item.chatType === 'group' ? item.name : (item.displayName || item.username);
+                    return name.toLowerCase().includes(searchQuery);
+                });
+            }
+
+            if (itemsToRender.length === 0) {
+                content.innerHTML = `<div class="p-6 text-center text-purple-300/50 font-medium text-xs">No conversations or members found.</div>`;
+                return;
+            }
+
+            itemsToRender.forEach(item => {
+                const el = document.createElement('div');
+                el.className = "flex items-center gap-3 p-3 rounded-2xl glass-card cursor-pointer transition-all relative group";
+                
+                const isGroup = item.chatType === 'group';
+                const name = isGroup ? item.name : item.displayName;
+                const avatar = isGroup ? `https://api.dicebear.com/7.x/initials/svg?seed=${item.name}` : item.photoURL;
+                
+                let onlineIndicator = '';
+                if(!isGroup) {
+                    const isOnline = item.online;
+                    onlineIndicator = `<div class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-slate-900 ${isOnline ? 'bg-emerald-400 shadow-sm shadow-emerald-400/50' : 'bg-slate-500'}"></div>`;
+                }
+
+                let actionBtn = '';
+                if(currentTab === 'global' && !isGroup) {
+                    const req = requestsList.find(r => (r.from === currentUser.uid && r.to === item.uid) || (r.to === currentUser.uid && r.from === item.uid));
+                    if(!req) {
+                        actionBtn = `<button onclick="sendFriendRequest(event, '${item.uid}')" class="ml-auto px-2.5 py-1.5 btn-gradient rounded-xl text-xs font-bold shrink-0 flex items-center gap-1"><i class="ph ph-user-plus text-sm"></i> Add</button>`;
+                    } else if(req.status === 'pending' && req.from === currentUser.uid) {
+                        actionBtn = `<span class="ml-auto text-xs font-semibold text-purple-300/60">Sent</span>`;
+                    } else if(req.status === 'pending' && req.to === currentUser.uid) {
+                        actionBtn = `<button onclick="acceptFriendRequest(event, '${req.id}')" class="ml-auto px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl text-xs font-bold shrink-0">Accept</button>`;
+                    } else if(req.status === 'accepted') {
+                        actionBtn = `<span class="ml-auto text-xs font-semibold text-emerald-400 flex items-center gap-1"><i class="ph ph-check"></i> Friend</span>`;
+                    }
+                }
+
+                el.innerHTML = `
+                    <div class="relative shrink-0">
+                        <img src="${avatar}" class="w-11 h-11 rounded-2xl border border-white/20 object-cover bg-white/10">
+                        ${onlineIndicator}
+                    </div>
+                    <div class="flex-1 overflow-hidden">
+                        <h4 class="font-bold truncate text-xs sm:text-sm text-white">${name}</h4>
+                        <p class="text-[11px] text-purple-200/60 truncate mt-0.5">${isGroup ? 'Group Channel' : (item.bio || '@'+item.username)}</p>
+                    </div>
+                    ${actionBtn}
+                `;
+
+                el.onclick = (e) => {
+                    if(e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                        openChatWindow(item, isGroup);
+                        if(window.innerWidth < 768) {
+                            document.getElementById('sidebar').classList.add('hidden');
+                        }
+                    }
+                };
+                content.appendChild(el);
+            });
+        }
+
+        window.sendFriendRequest = async (e, toUid) => {
+            e.stopPropagation();
+            if(!currentUser) return;
+            try {
+                await addDoc(collection(db, getCollectionPath('friendRequests')), {
+                    from: currentUser.uid,
+                    to: toUid,
+                    status: 'pending',
+                    timestamp: serverTimestamp()
+                });
+                showToast("Friend request sent!");
+            } catch(err) { showToast(err.message, true); }
+        };
+
+        window.acceptFriendRequest = async (e, reqId) => {
+            if(e) e.stopPropagation();
+            try {
+                await updateDoc(doc(db, getCollectionPath('friendRequests'), reqId), { status: 'accepted' });
+                showToast("Request accepted!");
+            } catch(err) { showToast(err.message, true); }
+        };
+        
+        window.rejectFriendRequest = async (e, reqId) => {
+            if(e) e.stopPropagation();
+            try {
+                await deleteDoc(doc(db, getCollectionPath('friendRequests'), reqId));
+                showToast("Request rejected");
+            } catch(err) { showToast(err.message, true); }
+        };
+
+        function renderFriendRequestsModal() {
+            const list = document.getElementById('friend-requests-list');
+            if(!currentUser) return;
+            
+            const pendingToMe = requestsList.filter(r => r.to === currentUser.uid && r.status === 'pending');
+            list.innerHTML = '';
+            
+            if(pendingToMe.length === 0) {
+                list.innerHTML = '<p class="text-xs text-purple-300/50">No pending invites.</p>';
+                return;
+            }
+
+            pendingToMe.forEach(req => {
+                const sender = usersList.find(u => u.uid === req.from);
+                if(!sender) return;
+                
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-2 rounded-xl glass-card";
+                div.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <img src="${sender.photoURL}" class="w-7 h-7 rounded-lg border border-white/20">
+                        <span class="text-xs font-bold text-white truncate max-w-[100px]">${sender.username}</span>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="acceptFriendRequest(null, '${req.id}')" class="p-1.5 bg-emerald-500 hover:bg-emerald-400 text-white rounded-lg text-xs font-bold"><i class="ph ph-check"></i></button>
+                        <button onclick="rejectFriendRequest(null, '${req.id}')" class="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-bold"><i class="ph ph-x"></i></button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function renderGroupFriendsList() {
+            const list = document.getElementById('group-friends-list');
+            list.innerHTML = '';
+            const friends = getFriendsList();
+            
+            if(friends.length === 0) {
+                list.innerHTML = '<p class="text-xs text-purple-300/50 p-2">Add friends first to start a channel.</p>';
+                return;
+            }
+
+            friends.forEach(f => {
+                const div = document.createElement('div');
+                div.className = "flex items-center gap-2 p-1.5 hover:bg-white/5 rounded-xl";
+                div.innerHTML = `
+                    <input type="checkbox" id="chk-${f.uid}" value="${f.uid}" class="w-4 h-4 accent-pink-500 rounded cursor-pointer" onchange="toggleGroupMember('${f.uid}', this.checked)">
+                    <label for="chk-${f.uid}" class="text-xs font-semibold text-white cursor-pointer flex items-center gap-2">
+                        <img src="${f.photoURL}" class="w-6 h-6 rounded-lg border border-white/20"> ${f.displayName}
+                    </label>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        window.toggleGroupMember = (uid, isChecked) => {
+            if(isChecked) selectedGroupMembers.add(uid);
+            else selectedGroupMembers.delete(uid);
+        };
+
+        window.createGroup = async () => {
+            const name = document.getElementById('group-name').value.trim();
+            if(!name) return showToast('Please enter a channel name', true);
+            if(selectedGroupMembers.size === 0) return showToast('Select at least one friend', true);
+
+            const membersArray = [currentUser.uid, ...Array.from(selectedGroupMembers)];
+            
+            try {
+                await addDoc(collection(db, getCollectionPath('groups')), {
+                    name,
+                    members: membersArray,
+                    createdBy: currentUser.uid,
+                    createdAt: serverTimestamp()
+                });
+                closeModal('create-group-modal');
+                showToast("Group channel created!");
+                document.getElementById('group-name').value = '';
+                selectedGroupMembers.clear();
+                renderGroupFriendsList();
+            } catch(e) { showToast(e.message, true); }
+        };
+
+        function getDirectChatId(uid1, uid2) {
+            return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
+        }
+
+        function openChatWindow(item, isGroup) {
+            document.getElementById('empty-chat-state').classList.add('hidden');
+            document.getElementById('active-chat-container').classList.remove('hidden');
+            document.getElementById('attachment-popup').classList.add('hidden');
+
+            const chatId = isGroup ? `group_${item.id}` : getDirectChatId(currentUser.uid, item.uid);
+            
+            activeChat = {
+                id: chatId,
+                type: isGroup ? 'group' : 'direct',
+                name: isGroup ? item.name : item.displayName,
+                avatar: isGroup ? `https://api.dicebear.com/7.x/initials/svg?seed=${item.name}` : item.photoURL
+            };
+
+            document.getElementById('active-chat-avatar').src = activeChat.avatar;
+            document.getElementById('active-chat-name').innerText = activeChat.name;
+            document.getElementById('active-chat-status').innerText = isGroup ? `${item.members.length} channel members` : (item.online ? 'Online now' : 'Offline');
+
+            document.getElementById('messages-container').innerHTML = '<div class="text-center text-xs font-semibold text-purple-300/50 mt-6">Fetching conversation...</div>';
+
+            applySavedChatTheme();
+
+            if(unsubMessages) unsubMessages();
+
+            const messagesRef = collection(db, getCollectionPath(`messages_${chatId}`));
+            
+            unsubMessages = onSnapshot(messagesRef, (snap) => {
+                const msgs = snap.docs.map(d => ({id: d.id, ...d.data()}));
+                msgs.sort((a, b) => {
+                    const tA = a.timestamp ? a.timestamp.toMillis() : Date.now();
+                    const tB = b.timestamp ? b.timestamp.toMillis() : Date.now();
+                    return tA - tB;
+                });
+                renderMessages(msgs);
+            });
+        }
+
+        function renderMessages(messages) {
+            const container = document.getElementById('messages-container');
+            container.innerHTML = '';
+            
+            if(messages.length === 0) {
+                container.innerHTML = `<div class="text-center text-xs font-semibold text-purple-300/60 mt-12 p-4 glass-card rounded-2xl max-w-xs mx-auto border border-white/10">✨ Send a message to break the ice!</div>`;
+                return;
+            }
+
+            let lastSender = null;
+
+            messages.forEach(msg => {
+                const isMe = msg.senderId === currentUser.uid;
+                const senderData = usersList.find(u => u.uid === msg.senderId) || { displayName: 'User', photoURL: '' };
+                
+                const div = document.createElement('div');
+                div.className = `flex flex-col max-w-[85%] sm:max-w-[70%] ${isMe ? 'self-end items-end' : 'self-start items-start'} msg-enter`;
+                
+                if(activeChat.type === 'group' && !isMe && lastSender !== msg.senderId) {
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = "text-[10px] font-bold text-purple-300/70 ml-2 mb-1";
+                    nameSpan.innerText = senderData.displayName;
+                    div.appendChild(nameSpan);
+                }
+
+                const bubble = document.createElement('div');
+                
+                if(msg.type === 'sticker') {
+                    bubble.className = "p-1 rounded-2xl";
+                    bubble.innerHTML = `<img src="${msg.text}" class="w-28 h-28 object-contain">`;
+                } else {
+                    bubble.className = `py-2.5 px-4 rounded-2xl text-xs sm:text-sm font-medium leading-relaxed border ${
+                        isMe 
+                        ? 'btn-gradient text-white rounded-tr-xs border-purple-400/30 shadow-lg' 
+                        : 'glass-card text-slate-100 rounded-tl-xs border-white/15 shadow-md'
+                    }`;
+                    bubble.innerText = msg.text;
+                    bubble.style.wordBreak = 'break-word';
+                }
+
+                const timeStr = msg.timestamp ? new Date(msg.timestamp.toDate()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Just now';
+                const timeSpan = document.createElement('span');
+                timeSpan.className = "text-[9px] font-semibold text-purple-300/50 mt-1 px-1";
+                timeSpan.innerText = timeStr;
+
+                div.appendChild(bubble);
+                div.appendChild(timeSpan);
+                container.appendChild(div);
+                
+                lastSender = msg.senderId;
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        document.getElementById('message-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if(!text || !activeChat) return;
+
+            input.value = '';
+            document.getElementById('attachment-popup').classList.add('hidden');
+            
+            try {
+                await addDoc(collection(db, getCollectionPath(`messages_${activeChat.id}`)), {
+                    senderId: currentUser.uid,
+                    text: text,
+                    type: 'text',
+                    timestamp: serverTimestamp()
+                });
+            } catch(e) { showToast("Failed to send message", true); }
+        };
+
+        window.sendSticker = async (url) => {
+            if(!activeChat) return;
+            document.getElementById('attachment-popup').classList.add('hidden');
+            try {
+                await addDoc(collection(db, getCollectionPath(`messages_${activeChat.id}`)), {
+                    senderId: currentUser.uid,
+                    text: url,
+                    type: 'sticker',
+                    timestamp: serverTimestamp()
+                });
+            } catch(e) { showToast("Failed to send sticker", true); }
+        };
+
+        document.getElementById('message-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById('message-form').dispatchEvent(new Event('submit'));
+            }
+        });
+
+        window.saveProfile = async () => {
+            const bio = document.getElementById('edit-bio').value.trim();
+            const photoURL = document.getElementById('edit-avatar-url').value.trim();
+            
+            if(!currentUser) return;
+
+            try {
+                await updateDoc(doc(db, getCollectionPath('users'), currentUser.uid), {
+                    bio: bio,
+                    photoURL: photoURL || `https://api.dicebear.com/7.x/notionists/svg?seed=${userData.username}`
+                });
+                
+                if(photoURL) await updateProfile(currentUser, { photoURL });
+
+                closeModal('profile-modal');
+                showToast("Profile saved!");
+            } catch(e) { showToast(e.message, true); }
+        };
+
+        document.getElementById('edit-avatar-url').addEventListener('input', (e) => {
+            if(e.target.value) {
+                document.getElementById('edit-avatar-preview').src = e.target.value;
+            }
+        });
+
+    </script>
+</body>
+</html>
